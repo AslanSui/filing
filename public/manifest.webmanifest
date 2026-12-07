@@ -1,0 +1,16 @@
+{
+  "name": "Filing · Idea Book",
+  "short_name": "Filing",
+  "description": "Keep fleeting thoughts in a book lamp where they can keep unfolding.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#edece9",
+  "theme_color": "#edece9",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
