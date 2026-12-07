@@ -32,11 +32,7 @@ export default function Home() {
   return (
     <main className={`archive-app ${captureOpen ? "is-capturing" : ""}`}>
       <header className="archive-header">
-        <div className="wordmark" aria-label="Filing, idea book">
-          <span className="wordmark-mark" aria-hidden="true"><i /><i /></span>
-          <div><strong>FILING</strong><small>BRAINSTORM ARCHIVE</small></div>
-        </div>
-        <div className="archive-count">
+        <div className="archive-count" aria-label={`${fragments.length} saved pages`}>
           <span>{String(fragments.length).padStart(2, "0")}</span>
           <small>SAVED PAGES</small>
         </div>

@@ -42,7 +42,6 @@ export default function BookLamp({
   const suppressClick = useRef(false);
   const pageStep = fragments.length > 0 ? 360 / fragments.length : 360;
   const rotation = -turns * pageStep + dragAngle;
-  const active = fragments[activeIndex];
   const sheetsPerPage = fragments.length > 1 ? Math.max(1, Math.ceil(16 / fragments.length)) : 1;
 
   useEffect(() => {
@@ -213,15 +212,6 @@ export default function BookLamp({
         )}
       </div>
 
-      <div className="archive-position" aria-live="polite">
-        {active ? (
-          <>
-            <span>{String(activeIndex + 1).padStart(2, "0")} <i>/</i> {String(fragments.length).padStart(2, "0")}</span>
-            <p>Swipe to turn · Tap a page to open</p>
-          </>
-        ) : <p>YOUR THOUGHTS, KEPT IN LIGHT</p>}
-      </div>
-
       <div className="capture-dock">
         <button
           className="bulb-button"
@@ -237,7 +227,6 @@ export default function BookLamp({
         </button>
         <button className="capture-label" onClick={onCapture}>
           <span>Catch a thought</span>
-          <small>LET THE IDEA IN</small>
         </button>
       </div>
     </div>

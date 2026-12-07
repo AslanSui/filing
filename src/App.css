@@ -87,7 +87,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  text-align: right;
+  text-align: left;
 }
 
 .archive-count span {
@@ -109,7 +109,7 @@
   --orbit-radius: 164px;
   position: relative;
   display: grid;
-  grid-template-rows: minmax(340px, 1fr) 38px 126px;
+  grid-template-rows: minmax(340px, 1fr) 126px;
   min-height: 100dvh;
   padding: max(82px, calc(env(safe-area-inset-top) + 72px)) 16px max(12px, env(safe-area-inset-bottom));
   isolation: isolate;
@@ -1226,7 +1226,7 @@
     --page-w: 272px;
     --page-h: 340px;
     --orbit-radius: 216px;
-    grid-template-rows: minmax(400px, 1fr) 40px 132px;
+    grid-template-rows: minmax(400px, 1fr) 132px;
     padding: 94px 40px 16px;
   }
 
@@ -1288,7 +1288,7 @@
     --page-w: 300px;
     --page-h: 378px;
     --orbit-radius: 252px;
-    grid-template-rows: minmax(430px, 1fr) 42px 136px;
+    grid-template-rows: minmax(430px, 1fr) 136px;
     padding: 92px 64px 18px;
   }
   .archive-stage { min-height: 430px; }
@@ -1378,7 +1378,7 @@
 @media (max-height: 700px) {
   .lamp-composition {
     --page-h: 286px;
-    grid-template-rows: minmax(318px, 1fr) 32px 110px;
+    grid-template-rows: minmax(318px, 1fr) 110px;
     padding-top: 74px;
   }
   .archive-stage { min-height: 318px; }
