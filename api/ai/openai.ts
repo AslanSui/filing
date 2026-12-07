@@ -7,7 +7,7 @@ export async function openaiText(instructions: string, input: string, jsonSchema
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(30000),
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions, input,
+      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions, input, store: false,
       max_output_tokens: 1800,
       ...(jsonSchema ? {text: {format: {type: 'json_schema', name: 'idea_map', strict: true, schema: jsonSchema}}} : {}),
     }),
