@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { CATEGORIES } from "@contracts/types";
+import { findRelatedIdeas } from "@contracts/related";
 import { createRouter, publicQuery } from "./middleware";
 import {
   addTurn,
@@ -38,6 +39,12 @@ const fragmentRouter = createRouter({
     return { fragment, turns };
   }),
 
+  related: publicQuery.input(ownedFragment).query(async ({ input }) => {
+    const fragment = await requireFragment(input.id, input.ownerKey);
+    const archive = await listFragments(input.ownerKey);
+    return findRelatedIdeas(fragment, archive.slice(0, 200));
+  }),
+
   create: publicQuery
     .input(z.object({
       ownerKey,
@@ -63,11 +70,12 @@ const fragmentRouter = createRouter({
         await addTurn({ fragmentId: input.id, ownerKey: input.ownerKey, role: "user", content: input.message });
       }
       const turns = await listTurns(input.id, input.ownerKey);
+      const related = findRelatedIdeas(fragment, (await listFragments(input.ownerKey)).slice(0, 200));
       let question = "";
       let degraded = false;
       let notice: string | undefined;
       try {
-        question = await generateDivergeQuestion(fragment, turns);
+        question = await generateDivergeQuestion(fragment, turns, related);
       } catch (error) {
         question = fallbackQuestion(fragment);
         degraded = true;

@@ -1,73 +1,20 @@
-# React + TypeScript + Vite
+# Filing
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A rotating idea archive with guided reflection and links to possibly related entries.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Requires Node.js, MySQL, and a server capable of running Node; GitHub Pages alone cannot run the API. Install dependencies with `npm ci`, configure the environment, create the database schema with `npm run db:push`, then use `npm run build` and `npm start` (or `npm run dev` for development).
 
-## React Compiler
+Set these values as server-side environment variables or deployment secrets, never in frontend code or the repository:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `DATABASE_URL`: MySQL connection string.
+- `APP_ID` and `APP_SECRET`: application configuration required by the original server.
+- `OPENAI_API_KEY`: OpenAI API key. Create and set it directly in the hosting platform's secret settings.
+- `OPENAI_MODEL`: optional; defaults to `gpt-4.1-mini`.
 
-## Expanding the ESLint configuration
+The server uses the OpenAI Responses API for reflection and maps. The current idea, conversation, category reason, and up to three possible matches from the same archive are sent to OpenAI when the feature is used. If OpenAI is unavailable, the server supplies a basic question or map instead. OpenAI usage can incur charges. The key is never sent to the browser.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Related-page suggestions use shared words rather than semantic search, so they may miss meaningful connections or suggest imperfect ones. The category reason is stored and informs reflection; it is not yet used to retrain or automatically change categories.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The original project identifies an archive with a browser-stored ID, not a login. A database stores records on the server, but it does not yet provide authenticated cross-device synchronization. Add proper user authentication and authorization before exposing private archives publicly. Moving existing Kimi data requires a separate export and migration.

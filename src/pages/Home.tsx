@@ -66,7 +66,7 @@ export default function Home() {
 
       <CaptureDialog open={captureOpen} ownerKey={ownerKey} onClose={closeCapture} onCreated={created} />
       {selectedId !== null && (
-        <FragmentDetail fragmentId={selectedId} ownerKey={ownerKey} onClose={closeDetail} onDeleted={closeDetail} />
+        <FragmentDetail fragmentId={selectedId} ownerKey={ownerKey} onClose={closeDetail} onDeleted={closeDetail} onOpenRelated={setSelectedId} />
       )}
     </main>
   );

@@ -11,9 +11,10 @@ type Props = {
   ownerKey: string;
   onClose: () => void;
   onDeleted: () => void;
+  onOpenRelated: (id: number) => void;
 };
 
-export default function FragmentDetail({ fragmentId, ownerKey, onClose, onDeleted }: Props) {
+export default function FragmentDetail({ fragmentId, ownerKey, onClose, onDeleted, onOpenRelated }: Props) {
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -24,6 +25,7 @@ export default function FragmentDetail({ fragmentId, ownerKey, onClose, onDelete
   const conversationEnd = useRef<HTMLDivElement>(null);
   const utils = trpc.useUtils();
   const detail = trpc.fragments.get.useQuery({ id: fragmentId, ownerKey });
+  const related = trpc.fragments.related.useQuery({ id: fragmentId, ownerKey });
   const fragment = detail.data?.fragment;
   const turns = detail.data?.turns ?? [];
 
@@ -168,11 +170,21 @@ export default function FragmentDetail({ fragmentId, ownerKey, onClose, onDelete
               </div>
             </article>
 
+            {!!related.data?.length && (
+              <section className="related-ideas" aria-label="Possibly related ideas">
+                <span className="micro-label">POSSIBLY RELATED</span>
+                <p>These pages share words with this idea. Explore any connection that feels useful.</p>
+                {related.data.map((idea) => (
+                  <button key={idea.id} onClick={() => onOpenRelated(idea.id)}>{idea.content}</button>
+                ))}
+              </section>
+            )}
+
             {turns.length === 0 ? (
               <form className="reason-form" onSubmit={startDivergence}>
                 <span className="micro-label">BEFORE WE UNFOLD</span>
                 <h2>What made this feel like “{CATEGORY_LABELS[fragment.category]}” to you?</h2>
-                <p>There is no correct answer. Your reason helps decide whether to follow evidence, a metaphor, or free association.</p>
+                <p>There is no correct answer. Your reason guides the conversation and is saved as a clue for improving filing later.</p>
                 <label>
                   <span className="sr-only">Why you chose this category</span>
                   <textarea
