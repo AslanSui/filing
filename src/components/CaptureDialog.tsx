@@ -94,7 +94,7 @@ export default function CaptureDialog({ open, ownerKey, onClose, onCreated }: Pr
 
         <div className="capture-progress" aria-label={`Capture flow, step ${step} of 2`}>
           <span className="is-current" /><span className={step === 2 ? "is-current" : ""} />
-          <small>{step === 1 ? "CAPTURE FIRST" : "FILE SECOND"}</small>
+          {step === 2 && <small>FILE SECOND</small>}
         </div>
 
         {step === 1 ? (
