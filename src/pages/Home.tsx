@@ -13,6 +13,8 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
   const archive = trpc.fragments.list.useQuery({ ownerKey });
+  const utils = trpc.useUtils();
+  const remove = trpc.fragments.delete.useMutation();
   const fragments = archive.data ?? [];
   const activeIndex = Math.max(0, fragments.findIndex((fragment) => fragment.id === activeId));
 
@@ -51,6 +53,10 @@ export default function Home() {
           onActiveIndexChange={changePage}
           onOpen={setSelectedId}
           onCapture={() => setCaptureOpen(true)}
+          onDelete={async (id) => {
+            await remove.mutateAsync({ id, ownerKey });
+            await utils.fragments.list.invalidate({ ownerKey });
+          }}
           captureOpen={captureOpen}
           isLoading={archive.isLoading}
         />

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lightbulb, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { CATEGORY_LABELS } from "@contracts/types";
@@ -10,6 +10,7 @@ type Props = {
   onActiveIndexChange: (index: number) => void;
   onOpen: (id: number) => void;
   onCapture: () => void;
+  onDelete: (id: number) => Promise<void>;
   captureOpen: boolean;
   isLoading: boolean;
 };
@@ -28,6 +29,7 @@ export default function BookLamp({
   onActiveIndexChange,
   onOpen,
   onCapture,
+  onDelete,
   captureOpen,
   isLoading,
 }: Props) {
@@ -38,6 +40,13 @@ export default function BookLamp({
   const [isDragging, setIsDragging] = useState(false);
   const [pressed, setPressed] = useState(false);
   const startX = useRef(0);
+  const startY = useRef(0);
+  const canDelete = useRef(false);
+  const gesture = useRef<"pending" | "horizontal" | "vertical">("pending");
+  const trashRef = useRef<HTMLDivElement>(null);
+  const [dragY, setDragY] = useState(0);
+  const [showTrash, setShowTrash] = useState(false);
+  const [overTrash, setOverTrash] = useState(false);
   const dragging = useRef(false);
   const suppressClick = useRef(false);
   const pageStep = fragments.length > 0 ? 360 / fragments.length : 360;
@@ -70,18 +79,33 @@ export default function BookLamp({
   }
 
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || fragments.length < 2) return;
+    if (event.button !== 0 || fragments.length === 0) return;
     startX.current = event.clientX;
+    startY.current = event.clientY;
+    canDelete.current = !!(event.target as Element).closest(".archive-page.is-active");
+    gesture.current = "pending";
     dragging.current = true;
     setIsDragging(true);
   }
 
   function pointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (!dragging.current) return;
-    if (Math.abs(event.clientX - startX.current) > 6 && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+    const dx = event.clientX - startX.current;
+    const dy = event.clientY - startY.current;
+    if (gesture.current === "pending" && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+      gesture.current = canDelete.current && dy < 0 && Math.abs(dy) > Math.abs(dx) ? "vertical" : "horizontal";
+    }
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 8 && !event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    setDragAngle((event.clientX - startX.current) * 0.25);
+    if (gesture.current === "vertical") {
+      setShowTrash(true);
+      setDragY(Math.min(0, dy));
+      const rect = trashRef.current?.getBoundingClientRect();
+      setOverTrash(!!rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
+    } else if (gesture.current === "horizontal") {
+      setDragAngle(dx * 0.25);
+    }
   }
 
   function pointerUp(event: ReactPointerEvent<HTMLDivElement>) {
@@ -91,11 +115,18 @@ export default function BookLamp({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    const moved = Math.abs(event.clientX - startX.current) > 8;
+    const moved = Math.max(Math.abs(event.clientX - startX.current), Math.abs(event.clientY - startY.current)) > 8;
     suppressClick.current = moved;
     const distance = event.clientX - startX.current;
+    const rect = trashRef.current?.getBoundingClientRect();
+    const droppedInTrash = !!rect && event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
     setDragAngle(0);
-    if (Math.abs(distance) > 35) turnBy(distance < 0 ? 1 : -1);
+    if (event.type !== "pointercancel" && gesture.current === "vertical" && droppedInTrash && fragments[activeIndex] && window.confirm("Delete this page and its conversation? This cannot be undone.")) {
+      void onDelete(fragments[activeIndex].id).catch(() => window.alert("The page could not be deleted. Please try again."));
+    } else if (event.type !== "pointercancel" && gesture.current === "horizontal" && Math.abs(distance) > 35) turnBy(distance < 0 ? 1 : -1);
+    setDragY(0);
+    setShowTrash(false);
+    setOverTrash(false);
     window.setTimeout(() => { suppressClick.current = false; }, 0);
   }
 
@@ -126,6 +157,7 @@ export default function BookLamp({
         aria-label="Swipe through your idea pages"
       >
         <div className="spindle" aria-hidden="true"><span /><i /><b /></div>
+        <div ref={trashRef} className={`page-trash ${showTrash ? "is-visible" : ""} ${overTrash ? "is-over" : ""}`} aria-hidden="true"><Trash2 size={25} /><span>Drop to delete</span></div>
         <div className="carousel-viewport">
           <div className="carousel-ring" style={ringStyle}>
             {fragments.flatMap((fragment, index) =>
@@ -144,6 +176,7 @@ export default function BookLamp({
               const style = {
                 "--page-angle": `${index * pageStep}deg`,
                 "--page-shade": Math.abs(facingAngle) / 180,
+                "--drag-y": isActive ? `${dragY}px` : "0px",
               } as CSSProperties;
               return (
                 <button
