@@ -43,8 +43,7 @@ export default function BookLamp({
   const pageStep = fragments.length > 0 ? 360 / fragments.length : 360;
   const rotation = -turns * pageStep + dragAngle;
   const active = fragments[activeIndex];
-  const leftIndex = fragments.length > 1 ? (activeIndex - 1 + fragments.length) % fragments.length : -1;
-  const leftPage = leftIndex >= 0 ? fragments[leftIndex] : null;
+  const sheetsPerPage = fragments.length > 1 ? Math.max(1, Math.ceil(16 / fragments.length)) : 1;
 
   useEffect(() => {
     const count = fragments.length;
@@ -129,24 +128,17 @@ export default function BookLamp({
       >
         <div className="spindle" aria-hidden="true"><span /><i /><b /></div>
         <div className="carousel-viewport">
-          {leftPage && (
-            <button
-              className={`archive-page spread-left is-active category-${leftPage.category}`}
-              onClick={() => { if (!suppressClick.current) onOpen(leftPage.id); }}
-              aria-label={`Open idea: ${leftPage.content.slice(0, 40)}`}
-            >
-              <span className="paper-grain" aria-hidden="true" />
-              <span className="page-binding" aria-hidden="true"><i /><i /><i /></span>
-              <span className="page-topline">
-                <span className="page-category"><i />{CATEGORY_LABELS[leftPage.category]}</span>
-                <time>{pageDate(leftPage.createdAt)}</time>
-              </span>
-              <span className="page-content">{leftPage.content}</span>
-              <span className="page-context"><small>THE MOMENT</small>{leftPage.triggerContext || "No context captured. That is okay."}</span>
-              <span className="page-footer"><span>TAP TO OPEN</span><span>{String(leftIndex + 1).padStart(2, "0")}</span></span>
-            </button>
-          )}
           <div className="carousel-ring" style={ringStyle}>
+            {fragments.flatMap((fragment, index) =>
+              Array.from({ length: sheetsPerPage - 1 }, (_, sheet) => (
+                <span
+                  className="translucent-sheet"
+                  key={`${fragment.id}-sheet-${sheet}`}
+                  style={{ "--page-angle": `${(index + (sheet + 1) / sheetsPerPage) * pageStep}deg` } as CSSProperties}
+                  aria-hidden="true"
+                />
+              )),
+            )}
             {fragments.map((fragment, index) => {
               const isActive = index === activeIndex;
               const facingAngle = normalizeAngle(index * pageStep + rotation);

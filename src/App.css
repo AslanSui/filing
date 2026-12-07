@@ -164,25 +164,18 @@
 
 .archive-stage.is-dragging .carousel-ring { transition: none; }
 
-.spread-left.archive-page {
-  top: calc(43% - var(--page-h) / 2);
-  left: calc(50% - var(--page-w));
-  z-index: 1;
-  transform-origin: right center;
-  transform: rotateX(-4deg) rotateY(8deg);
-  padding-left: 20px;
-  padding-right: 30px;
-  border-radius: 7px 0 0 7px;
+.translucent-sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklch, var(--warm-600) 20%, transparent);
+  border-radius: 2px 7px 7px 2px;
+  background: color-mix(in oklch, var(--page-paper) 14%, transparent);
+  box-shadow: inset 6px 0 14px color-mix(in oklch, var(--lamp-light) 12%, transparent);
+  transform-origin: left center;
+  transform: rotateY(var(--page-angle));
+  backface-visibility: visible;
+  pointer-events: none;
 }
-
-.spread-left .page-binding {
-  left: auto;
-  right: 0;
-  border-right: 0;
-  border-left: 1px solid color-mix(in oklch, var(--page-ink) 10%, transparent);
-}
-
-.spread-left .page-binding i { left: 6px; }
 
 .archive-page {
   position: absolute;
