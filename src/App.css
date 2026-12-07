@@ -164,6 +164,26 @@
 
 .archive-stage.is-dragging .carousel-ring { transition: none; }
 
+.spread-left.archive-page {
+  top: calc(43% - var(--page-h) / 2);
+  left: calc(50% - var(--page-w));
+  z-index: 1;
+  transform-origin: right center;
+  transform: rotateX(-4deg) rotateY(8deg);
+  padding-left: 20px;
+  padding-right: 30px;
+  border-radius: 7px 0 0 7px;
+}
+
+.spread-left .page-binding {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid color-mix(in oklch, var(--page-ink) 10%, transparent);
+}
+
+.spread-left .page-binding i { left: 6px; }
+
 .archive-page {
   position: absolute;
   top: 0;

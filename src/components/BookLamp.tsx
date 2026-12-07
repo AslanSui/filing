@@ -43,6 +43,8 @@ export default function BookLamp({
   const pageStep = fragments.length > 0 ? 360 / fragments.length : 360;
   const rotation = -turns * pageStep + dragAngle;
   const active = fragments[activeIndex];
+  const leftIndex = fragments.length > 1 ? (activeIndex - 1 + fragments.length) % fragments.length : -1;
+  const leftPage = leftIndex >= 0 ? fragments[leftIndex] : null;
 
   useEffect(() => {
     const count = fragments.length;
@@ -127,6 +129,23 @@ export default function BookLamp({
       >
         <div className="spindle" aria-hidden="true"><span /><i /><b /></div>
         <div className="carousel-viewport">
+          {leftPage && (
+            <button
+              className={`archive-page spread-left is-active category-${leftPage.category}`}
+              onClick={() => { if (!suppressClick.current) onOpen(leftPage.id); }}
+              aria-label={`Open idea: ${leftPage.content.slice(0, 40)}`}
+            >
+              <span className="paper-grain" aria-hidden="true" />
+              <span className="page-binding" aria-hidden="true"><i /><i /><i /></span>
+              <span className="page-topline">
+                <span className="page-category"><i />{CATEGORY_LABELS[leftPage.category]}</span>
+                <time>{pageDate(leftPage.createdAt)}</time>
+              </span>
+              <span className="page-content">{leftPage.content}</span>
+              <span className="page-context"><small>THE MOMENT</small>{leftPage.triggerContext || "No context captured. That is okay."}</span>
+              <span className="page-footer"><span>TAP TO OPEN</span><span>{String(leftIndex + 1).padStart(2, "0")}</span></span>
+            </button>
+          )}
           <div className="carousel-ring" style={ringStyle}>
             {fragments.map((fragment, index) => {
               const isActive = index === activeIndex;
@@ -188,11 +207,13 @@ export default function BookLamp({
           <>
             <button
               className="turn-button turn-prev"
+              onPointerDown={(event) => event.stopPropagation()}
               onClick={() => turnBy(-1)}
               aria-label="Previous idea page"
             ><ChevronLeft size={22} aria-hidden="true" /></button>
             <button
               className="turn-button turn-next"
+              onPointerDown={(event) => event.stopPropagation()}
               onClick={() => turnBy(1)}
               aria-label="Next idea page"
             ><ChevronRight size={22} aria-hidden="true" /></button>
@@ -204,7 +225,7 @@ export default function BookLamp({
         {active ? (
           <>
             <span>{String(activeIndex + 1).padStart(2, "0")} <i>/</i> {String(fragments.length).padStart(2, "0")}</span>
-            <p>Swipe to turn · Tap the front page to open</p>
+            <p>Swipe to turn · Tap a page to open</p>
           </>
         ) : <p>YOUR THOUGHTS, KEPT IN LIGHT</p>}
       </div>
