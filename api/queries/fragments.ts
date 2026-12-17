@@ -43,9 +43,7 @@ export const seedEntries: Array<{
 
 export async function ensureArchive(ownerKey: string) {
   const db = getDb();
-  await db.insert(archiveOwners).values({ ownerKey }).onDuplicateKeyUpdate({
-    set: { ownerKey },
-  });
+  await db.insert(archiveOwners).values({ ownerKey }).onConflictDoNothing({ target: archiveOwners.ownerKey });
   const [owner] = await db.select().from(archiveOwners).where(eq(archiveOwners.ownerKey, ownerKey)).limit(1);
   if (owner && !owner.seededAt) {
     const now = Date.now();
@@ -82,8 +80,8 @@ export async function createFragment(input: {
   category: Category;
 }) {
   await ensureArchive(input.ownerKey);
-  const [{ id }] = await getDb().insert(fragments).values(input).$returningId();
-  return findFragment(id, input.ownerKey);
+  const [fragment] = await getDb().insert(fragments).values(input).returning();
+  return fragment;
 }
 
 export async function updateCategoryReason(id: number, ownerKey: string, categoryReason: string) {
