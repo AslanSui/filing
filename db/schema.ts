@@ -1,24 +1,22 @@
-import type { MindMap } from "@contracts/types";
+import type { Category, MindMap } from "@contracts/types";
 import {
-  bigint,
   index,
-  json,
-  mysqlEnum,
-  mysqlTable,
+  integer,
+  jsonb,
+  pgTable,
   serial,
   text,
   timestamp,
   varchar,
-} from "drizzle-orm/mysql-core";
-import { CATEGORIES } from "@contracts/types";
+} from "drizzle-orm/pg-core";
 
-export const archiveOwners = mysqlTable("archive_owners", {
+export const archiveOwners = pgTable("archive_owners", {
   ownerKey: varchar("owner_key", { length: 80 }).primaryKey(),
   seededAt: timestamp("seeded_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const fragments = mysqlTable(
+export const fragments = pgTable(
   "fragments",
   {
     id: serial("id").primaryKey(),
@@ -26,33 +24,34 @@ export const fragments = mysqlTable(
     content: text("content").notNull(),
     triggerContext: text("trigger_context").notNull(),
     significance: text("significance").notNull(),
-    category: mysqlEnum("category", CATEGORIES).notNull(),
+    category: text("category").$type<Category>().notNull(),
     categoryReason: varchar("category_reason", { length: 1200 }).notNull().default(""),
     summary: text("summary"),
-    nextSteps: json("next_steps").$type<string[]>(),
-    mindMap: json("mind_map").$type<MindMap>(),
+    nextSteps: jsonb("next_steps").$type<string[]>(),
+    mindMap: jsonb("mind_map").$type<MindMap>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
   },
-  (table) => ({
-    ownerIdx: index("fragments_owner_idx").on(table.ownerKey),
-  }),
+  (table) => [index("fragments_owner_idx").on(table.ownerKey)],
 );
 
-export const divergenceTurns = mysqlTable(
+export const divergenceTurns = pgTable(
   "divergence_turns",
   {
     id: serial("id").primaryKey(),
-    fragmentId: bigint("fragment_id", { mode: "number", unsigned: true }).notNull(),
+    fragmentId: integer("fragment_id").notNull(),
     ownerKey: varchar("owner_key", { length: 80 }).notNull(),
-    role: mysqlEnum("role", ["user", "assistant"]).notNull(),
+    role: text("role").$type<"user" | "assistant">().notNull(),
     content: text("content").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => ({
-    fragmentIdx: index("turns_fragment_idx").on(table.fragmentId),
-    ownerIdx: index("turns_owner_idx").on(table.ownerKey),
-  }),
+  (table) => [
+    index("turns_fragment_idx").on(table.fragmentId),
+    index("turns_owner_idx").on(table.ownerKey),
+  ],
 );
 
 export type Fragment = typeof fragments.$inferSelect;

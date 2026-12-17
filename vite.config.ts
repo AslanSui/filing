@@ -19,6 +19,7 @@ export default defineConfig({
     react()],
   server: {
     port: 3000,
+    allowedHosts: ["3000.proxy.internal", "sb-2yt1410sehvd.vercel.run"],
   },
   resolve: {
     alias: {

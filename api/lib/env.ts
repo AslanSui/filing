@@ -1,4 +1,7 @@
-import "dotenv/config";
+import { config } from "dotenv";
+
+// v0 / Vercel CLI write project env vars to .env.development.local; plain `dotenv/config` only reads .env.
+config({ path: [".env.development.local", ".env.local", ".env"], quiet: true });
 
 function required(name: string): string {
   const value = process.env[name];
